@@ -1,23 +1,122 @@
 <!DOCTYPE html>
 <html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>letsq.xyz</title>
+<link rel="icon" href="/img/favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3f1ec;--soft:#b9bac3;--sun:#ffe2ae;--card:rgba(13,17,27,.8);--line:rgba(255,255,255,.15)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#06080e;color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.sky{position:fixed;inset:0;z-index:-1;background:#06080e url(/img/fond.jpg) 33% 0/cover no-repeat}
+h1,h2,p,ul{margin:0}
+ul{padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.in{max-width:1280px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+header .in{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-height:clamp(120px,23vh,230px);padding-top:clamp(18px,3.5vh,34px)}
+h1{font-size:clamp(32px,3.6vw,42px);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(6,8,14,.6);color:inherit;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--sun)}
+main{padding-bottom:20px}
+/* Évite d'afficher la version publique un instant avant les cartes privées */
+.attente main,.attente #auth{visibility:hidden}
 
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Let's Q - Home</title>
-    <link rel="icon" type="image/png" href="./img/favicon.ico"/>
-  </head>
+.grp{margin-bottom:22px}
+.grp>h2{font-size:15px;font-weight:500;color:var(--soft);margin-bottom:8px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.card{display:flex;flex-direction:column;height:100%;min-height:158px;padding:16px 18px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;transition:border-color .15s,transform .15s}
+.card h3{margin:0;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;line-height:1.2}
+.card i{flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 26%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 22%,#000) 88%)}
+.card p{margin:9px 0 12px;font-size:15px}
+.card small{margin-top:auto;font-size:13px;color:var(--soft)}
+a.card:hover{border-color:var(--sun);transform:translateY(-2px)}
 
-  <body>
+.big .card{min-height:176px;padding:20px 22px;background:rgba(18,24,38,.86);border-color:rgba(255,226,174,.32)}
+.big .card h3{font-size:25px}
+.big .card i{width:34px;height:34px}
+.big .card p{font-size:16px}
+.mid .card{min-height:126px}
+.low .card,.band .card{min-height:0;padding:12px 16px}
+.low .card{background:rgba(13,17,27,.68)}
+.low .card h3{font-size:16px;font-weight:500}
+.low .card i{width:14px;height:14px}
+.low .card small{margin-top:3px}
+.low .card p,.band .card small{display:none}
+.band .card{flex-direction:row;align-items:center;gap:4px 18px;flex-wrap:wrap}
+.band .card p{margin:0}
+.public .cards{max-width:400px}
+.public .card{min-height:0}
 
-    <div class="main">
-      
-      <h2>Welcome to my lab</h3>
-      
-      <ul>
-        <li><h3><a href="https://strava.letsq.xyz">My Strava React App</a></h3></li>
-        <li><h3><a href="https://github.com/fcarriere427" target="_blank">My GitHub</a></h3></li>
-    </div>
+@media(max-width:820px){
+  .big .cards,.mid .cards{grid-template-columns:minmax(0,1fr)}
+  .low .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .big .card,.mid .card{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.card{transition:none}a.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<script>document.body.className='attente'</script>
+<div class="sky"></div>
+<header><div class="in">
+  <h1>letsq.xyz</h1>
+  <a class="btn" id="auth" href="/api/login?next=/">Se connecter</a>
+</div></header>
 
-  </body>
+<main class="in" id="groupes">
+  <section class="grp mid public">
+    <ul class="cards" style="--n:1">
+      <li><a class="card" style="--c:#dcdcdc" href="https://github.com/fcarriere427">
+        <h3><i></i>GitHub</h3><p>Le code de mes projets publics.</p>
+      </a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+// Ce dépôt est public : les cartes privées n'y figurent pas. Elles viennent de
+// /prive/cartes.json, que nginx ne délivre qu'avec une session letsq-auth.
+// Sans session, la réponse n'est pas du JSON (401 ou page de connexion) :
+// la page garde alors sa version publique.
+{
+  const el = (tag, props = {}, ...enfants) => {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...enfants);
+    return e;
+  };
+
+  const carte = ({nom, couleur, texte, acces, url}) => {
+    const c = el(url ? 'a' : 'div', {className: 'card'},
+      el('h3', {}, el('i'), nom), el('p', {textContent: texte}), el('small', {textContent: acces}));
+    if (url) c.href = url;
+    c.style.setProperty('--c', couleur);
+    return el('li', {}, c);
+  };
+
+  const groupe = ({titre, taille, cartes}) => {
+    const ul = el('ul', {className: 'cards'}, ...cartes.map(carte));
+    ul.style.setProperty('--n', cartes.length);
+    return el('section', {className: `grp ${taille}`},
+      ...(titre ? [el('h2', {textContent: titre})] : []), ul);
+  };
+
+  const charger = async () => {
+    try {
+      const r = await fetch('/prive/cartes.json', {cache: 'no-store', signal: AbortSignal.timeout(4000)});
+      if (!r.ok || !r.headers.get('content-type')?.includes('json')) return;
+      const sections = (await r.json()).map(groupe);
+      document.getElementById('groupes').replaceChildren(...sections);
+      Object.assign(document.getElementById('auth'), {href: '/api/logout', textContent: 'Se déconnecter'});
+    } catch (e) {
+      console.warn('Cartes privées indisponibles', e);
+    } finally {
+      document.body.classList.remove('attente');
+    }
+  };
+  charger();
+}
+</script>
+</body>
 </html>
