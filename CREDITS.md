@@ -7,6 +7,7 @@ Images recadrées, redimensionnées et assemblées.
 | `img/terre-jour.webp` | carte de la Terre, Blue Marble Next Generation | NASA Earth Observatory (Reto Stöckli), modifiée par NordNordWest | domaine public |
 | `img/terre-masques.webp` | nuages et lumières de nuit | [Solar System Scope](https://www.solarsystemscope.com/textures/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `img/terre.webp` | image fixe tirée des deux précédentes | idem | CC BY 4.0 |
+| `img/icone-*.png` | icône du site, avec la Terre de `img/terre.webp` | idem | CC BY 4.0 |
 | `img/planetes.webp` | douze astres, détail ci-dessous | voir ci-dessous | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
 Astres de `img/planetes.webp`, de gauche à droite, tous issus de Wikimedia Commons :
