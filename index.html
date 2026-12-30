@@ -61,6 +61,10 @@ main{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-con
 .card small{display:block;font-size:13px;line-height:1.25;color:#94a9b8}
 a.card:hover{border-color:var(--teinte);background:rgba(18,38,58,.9)}
 div.card{border:2px dashed #8fb3c4;background:rgba(7,16,28,.5)}
+/* À venir : grisée, sans lien */
+.card.avenir{border:1px solid var(--line);background:rgba(7,16,28,.6)}
+.avenir i{filter:grayscale(1);opacity:.45}
+.avenir b,.avenir p,.avenir small{color:#94a9b8}
 
 footer{display:flex;gap:24px;padding-block:10px 14px;font-size:14px;color:var(--soft)}
 footer a{display:inline-flex;align-items:center;min-height:24px;text-underline-offset:3px;text-decoration-color:var(--line)}
@@ -120,12 +124,13 @@ footer a:hover{color:var(--ink);text-decoration-color:var(--rouge)}
   const surWindows = /Windows/.test(navigator.userAgent);
 
   const carte = ({windows, ...commun}) => {
-    const {nom, planete, texte, acces, url} = {...commun, ...(surWindows && windows)};
+    const {nom, planete, texte, acces, url: adresse, avenir} = {...commun, ...(surWindows && windows)};
+    const url = avenir ? undefined : adresse;      // « avenir » : appli annoncée, pas encore utilisable
     const lien = url ? {href: url, rel: 'noopener'} : {};
     // Un lien vers un programme n'ouvre pas d'onglet : il en laisserait un vide
     if (/^(https?:|mailto:|\/)/.test(url ?? '')) lien.target = '_blank';
-    const c = el(url ? 'a' : 'div', {className: 'card', ...lien}, el('i'),
-      el('div', {}, el('b', {textContent: nom}), el('p', {textContent: texte}), el('small', {textContent: acces})));
+    const c = el(url ? 'a' : 'div', {className: avenir ? 'card avenir' : 'card', ...lien}, el('i'),
+      el('div', {}, el('b', {textContent: nom}), el('p', {textContent: texte}), el('small', {textContent: avenir ? 'À venir' : acces})));
     c.style.setProperty('--p', planete);
     c.style.setProperty('--teinte', TEINTES[planete]);
     if (planete === 4) c.querySelector('i').style.scale = 1.3;      // Saturne : les anneaux prennent la largeur

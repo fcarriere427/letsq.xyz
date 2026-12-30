@@ -15,13 +15,15 @@
   const float PI = 3.14159265, R = .86;
   const vec3 L = normalize(vec3(-.62, .42, .66));
   mat3 rz(float a){ float c = cos(a), s = sin(a); return mat3(c, s, 0., -s, c, 0., 0., 0., 1.); }
-  // Coordonnées sur la carte ; les dérivées sont prises du bon côté de la couture à 180°
+  // Coordonnées sur la carte. À la couture (180°), fract saute de 1 : on garde la plus petite des deux
+  // dérivées. Ne jamais dériver après ce choix : il peut différer entre pixels voisins (points sur iPhone).
+  float petit(float a, float b){ return abs(a) < abs(b) ? a : b; }
   vec4 carte(sampler2D t, vec3 n, float l){
     float a = atan(n.x, n.z) / (2. * PI) + l, y = .5 - asin(clamp(n.y, -1., 1.)) / PI;
-    float a1 = fract(a), a2 = fract(a + .5) - .5;
-    float x = fwidth(a1) < fwidth(a2) ? a1 : a2;
-    vec2 uv = vec2(x + .5, y);
-    return textureGrad(t, uv, dFdx(uv), dFdy(uv));
+    float a1 = fract(a), a2 = fract(a + .5);
+    vec2 dx = vec2(petit(dFdx(a1), dFdx(a2)), dFdx(y));
+    vec2 dy = vec2(petit(dFdy(a1), dFdy(a2)), dFdy(y));
+    return textureGrad(t, vec2(a2, y), dx, dy);
   }
   void main(){
     vec2 q = v / R; float d = length(q);
